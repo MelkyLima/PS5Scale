@@ -91,3 +91,22 @@ Artefato inspecionado diretamente na árvore da tag v1.2.1: install/payload/lpz_
 A leitura estática confirmou assinatura ELF, classe 64 bits, little-endian, arquitetura x86-64 e tipo ET_DYN. A tabela contém quatro cabeçalhos de programa, três deles PT_LOAD. Os intervalos de arquivo descritos pelos quatro cabeçalhos cabem no tamanho observado. O hash identifica o binário versionado e permite comparar uma compilação independente. Faltam essa compilação e a comparação com seu resultado para demonstrar reprodutibilidade.
 
 [Binário na revisão auditada](https://github.com/Lilpez/LPZ-Framegen/blob/a02cf70830a608b9c57a7ecc739afd230668523b/install/payload/lpz_framegen.elf)
+
+### Verificação do ZIP local
+
+O arquivo LPZ-Framegen-main.zip contém 289 entradas e passou na verificação CRC de todas elas. O comentário do ZIP identifica a revisão ef09d90dc226bfc15deec620b6d0c94c71201076 da main. O ELF incluído tem SHA-256 43165f44a87a338b3bfa91a0f3d3d291d92a2094372091a9e890f76b0eaab985, diferente da referência v1.2.1 registrada acima.
+
+Os identificadores Git de sete arquivos locais coincidem com os da v1.2.1: mklsfg.py, binds.py, mkpipe.py, network.fgw, down.cache, down.bin e down.txt. As conclusões da auditoria desses arquivos aplicam-se à cópia local. A comparação do ELF original deve continuar vinculada à tag.
+
+### Reprodução local dos recursos do MihawkGen
+
+Executado o gerador original do ZIP da main em dois diretórios temporários independentes, sem copiar os arquivos de saída. Ambas as execuções em Python terminaram com sucesso: 20 kernels, 56 passes e os mesmos hashes nas duas execuções.
+
+| Saída | Bytes gerados | SHA-256 gerado | Comparação com o ZIP |
+| --- | ---: | --- | --- |
+| weights.bin | 1.756.928 | 1e114ab35b9f29c24aba118594056ba958afc73c3058ac5ff1ee2d6c0490b597 | Idêntico |
+| pipe.h | 97.132 | 96f1b7ebdf32729e89f65bf66609a542cca6b3a2d04ae1d1c2eaf5ff382c9c23 | Divergente. O ZIP contém 84.917 bytes. |
+
+A diferença no cabeçalho persiste ao desconsiderar comentários e espaços. A contagem de kernels e passes coincide. O teste não determina equivalência funcional nem compila o ELF. O verificador retorna 1 quando encontra divergência.
+
+Para repetir no Windows: `python verificar_mihawk.py LPZ-Framegen-main.zip`.
